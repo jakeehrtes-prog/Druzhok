@@ -3,6 +3,9 @@ name: Build Druzhok APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,8 +20,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
       - name: Unpack project
         run: unzip -q Druzhok_Android_Project_Mobile_Build.zip
@@ -28,8 +36,10 @@ jobs:
           cd DruzhokAndroid
           gradle assembleDebug
 
-      - name: Save APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Druzhok-APK
           path: DruzhokAndroid/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
